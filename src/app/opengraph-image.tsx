@@ -88,7 +88,7 @@ export default async function OpengraphImage() {
                         gap: "12px",
                     }}
                 >
-                    {["실시간 랭킹", "채널 벤치마킹", "매시간 갱신"].map((tag) => (
+                    {["실시간 랭킹", "채널 벤치마킹", "2시간마다 갱신"].map((tag) => (
                         <div
                             key={tag}
                             style={{

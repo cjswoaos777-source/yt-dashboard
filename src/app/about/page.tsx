@@ -87,7 +87,7 @@ export default function AboutPage() {
                 <div className="vh-sec-title">
                     <h2>📊 데이터 정보</h2>
                     <p className="vh-sec-note">
-                        매시간 자동으로 갱신되는 신뢰할 수 있는 데이터.
+                        2시간마다 자동으로 갱신되는 신뢰할 수 있는 데이터.
                     </p>
                 </div>
 
@@ -95,7 +95,7 @@ export default function AboutPage() {
                     {[
                         { label: "추적 영상", value: "약 60만", sub: "올라온 지 7일까지" },
                         { label: "추적 채널", value: "30만+", sub: "최근 7일 수집 · 매일" },
-                        { label: "업데이트", value: "매시간", sub: "자동 갱신" },
+                        { label: "업데이트", value: "2시간마다", sub: "자동 갱신 · 수집은 매시간" },
                         { label: "데이터 출처", value: "YouTube", sub: "Data API v3" },
                     ].map((stat) => (
                         <div key={stat.label} className="vh-kpi">
@@ -165,7 +165,7 @@ export default function AboutPage() {
                         </p>
                         <p>
                             평소 안 다루던 프론트엔드는 AI(Claude, Cursor) 도움을 많이 받았습니다.
-                            <strong> 2026년 5월부터 매시간 자동</strong>으로 돌아가고 있습니다.
+                            <strong> 2026년 5월부터 매시간 자동</strong>으로 돌아가고 있습니다. 사이트 순위는 서버 부담 때문에 2026년 11월 15일부터 2시간마다 갱신합니다.
                         </p>
                         <p>광고 없이 계속 무료로 운영할 생각입니다.</p>
                     </div>

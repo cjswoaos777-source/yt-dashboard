@@ -27,7 +27,7 @@ export default function LandingPage() {
                     {/* Badge */}
                     <p className="vh-live">
                         <span className="vh-live-dot" />
-                        매시간 업데이트 · 실시간 트렌드 분석
+                        2시간마다 업데이트 · 실시간 트렌드 분석
                     </p>
 
                     {/* H1 */}
@@ -62,7 +62,7 @@ export default function LandingPage() {
                         {
                             number: "10만+",
                             label: "최근 48시간 수집된 영상",
-                            sub: "매시간 다시 재서 순위에 반영",
+                            sub: "매시간 다시 재서 2시간마다 순위에 반영",
                         },
                         {
                             number: "30만+",
@@ -70,9 +70,9 @@ export default function LandingPage() {
                             sub: "최근 7일 수집 채널 전부 매일 갱신",
                         },
                         {
-                            number: "매시간",
+                            number: "2시간",
                             label: "데이터 갱신 주기",
-                            sub: "1시간마다 최신 트렌드 반영",
+                            sub: "2시간마다 최신 트렌드 반영",
                         },
                     ].map((card) => (
                         <div key={card.label} className="vh-stat">
@@ -195,7 +195,7 @@ export default function LandingPage() {
                         { href: "/dashboard", title: "실시간 급상승 순위", desc: "업로드 2일 안 된 영상을 시간당 조회수 증가로 줄 세운 TOP 1,000. 숏츠·롱폼, 카테고리, 구독자 구간별로 고를 수 있습니다." },
                         { href: "/category", title: "카테고리별 급상승 유튜버", desc: "게임, 예능, 교육 등 11개 카테고리마다 이번 주 가장 빠르게 크는 채널을 모았습니다." },
                         { href: "/channel", title: "지금 뜨는 채널", desc: "최근 7일 안에 영상이 뜬 국내 채널 전부를 매일 다시 재서, 구독자에 비해 조회수가 빠르게 느는 채널부터 줄 세웁니다. 쇼츠·롱폼, 구독자 규모, 카테고리, 채널 나이로 고를 수 있습니다." },
-                        { href: "/ideas", title: "지금 만들 만한 영상", desc: "작은 채널 여러 곳이 이틀 안에 함께 터뜨린 주제를 카테고리마다 매시간 골라 드립니다. 메일로도 받을 수 있어요." },
+                        { href: "/ideas", title: "지금 만들 만한 영상", desc: "작은 채널 여러 곳이 이틀 안에 함께 터뜨린 주제를 카테고리마다 2시간마다 골라 드립니다. 메일로도 받을 수 있어요." },
                         { href: "/report", title: "주간 트렌드 리포트", desc: "매주 월요일, 지난 한 주 무엇이 떴는지 숫자와 해석으로 정리합니다." },
                         { href: "/insights", title: "데이터 인사이트", desc: "업로드 시간대, 숏츠와 롱폼, 채널 나이에 따라 성과가 어떻게 다른지 수집 데이터로 확인했습니다." },
                         { href: "/about/metrics", title: "지표 설명", desc: "시간당 증가량, 성장 지수, 구독자 구간을 어떻게 계산하는지 공개합니다." },
@@ -226,7 +226,7 @@ export default function LandingPage() {
                         같은 기준으로 더 찾습니다. 한국 유튜브 전체가 아니라 이미 반응이 오기 시작한 영상의 표본입니다.
                     </li>
                     <li>
-                        <strong>갱신 주기</strong>: 영상 조회수는 매시간 다시 재서 순위를 갱신합니다. 찾은 영상은 올라온 지 7일이 될 때까지 계속 기록하고,
+                        <strong>갱신 주기</strong>: 영상 조회수는 매시간 다시 재고, 순위는 2시간마다 갱신합니다. 찾은 영상은 올라온 지 7일이 될 때까지 계속 기록하고,
                         최근 7일 안에 수집에 걸린 채널 30만여 곳의 구독자·조회수는 매일 오후 5시 수집 뒤 한 번 받습니다.
                     </li>
                     <li>
