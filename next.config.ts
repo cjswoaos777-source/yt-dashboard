@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
       cdnCache("/category/:slug", 3600, 86400),
       // 11-03: 보관 없이 매번 그리던 곳 (지금 만들 만한 영상은 매시 갱신, 태그는 매시 적재)
       cdnCache("/ideas", 1800, 3600),
+      cdnCache("/shopping", 1800, 3600),
       cdnCache("/tag", 3600, 86400),
       cdnCache("/tag/:slug", 3600, 86400),
     ];

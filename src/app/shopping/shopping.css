@@ -1,0 +1,37 @@
+/* 12-09 쿠팡 쇼핑 영상 순위 (/shopping). 순위·필터 모양은 vh.css 의 /dashboard 부품을 그대로 쓰고, 여기엔 쇼핑에만 있는 것만 둔다. */
+
+.sh-def { padding: 20px 22px; margin: 0 0 16px; }
+.sh-def h2, .sh-how h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--vh-ink); }
+.sh-def p { margin: 0 0 8px; color: var(--vh-ink-2); font-size: 14px; line-height: 1.7; }
+.sh-def em { font-style: normal; color: var(--vh-ink); }
+.sh-stats { list-style: none; margin: 14px 0 6px; padding: 14px 0 0; border-top: 1px solid #F2F4F6; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.sh-stats li { display: grid; gap: 2px; }
+.sh-stats small { color: var(--vh-ink-3); font-size: 11.5px; }
+.sh-stats strong { color: var(--vh-ink); font: 700 17px/1.25 var(--vh-font); }
+.sh-up { font-style: normal; color: var(--vh-up); font-size: 13px; }
+.sh-brief { margin: 8px 0 0 !important; color: var(--vh-ink) !important; font-weight: 600; }
+.sh-h1-plain { font-size: 28px; margin: 24px 0 8px; }
+
+.sh-note { margin: 14px 4px 8px; color: var(--vh-ink-3); font-size: 13px; }
+.sh-empty { padding: 24px 20px; }
+
+.sh-barcard { padding: 16px 20px; }
+.sh-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.sh-bars li { display: grid; grid-template-columns: 24px 120px 1fr 84px; gap: 10px; align-items: center; }
+.sh-bar-rk { font-family: var(--vh-font-rank); color: var(--vh-ink-3); font-size: 18px; text-align: right; }
+.sh-bars li:nth-child(-n+3) .sh-bar-rk { color: var(--vh-brand); }
+.sh-bar-l { color: var(--vh-ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+.sh-bar-l:hover { text-decoration: underline; }
+.sh-bar-t { position: relative; height: 16px; }
+.sh-bar-prev, .sh-bar-now { position: absolute; left: 0; border-radius: 0 4px 4px 0; }
+.sh-bar-prev { top: 0; height: 16px; background: #EEF0F3; }
+.sh-bar-now { top: 4px; height: 8px; background: var(--vh-brand); }
+.sh-bar-n { font-size: 14px; font-weight: 700; color: var(--vh-ink); text-align: right; white-space: nowrap; }
+.sh-bar-n .up { color: var(--vh-up); font-size: 12px; margin-left: 4px; }
+.sh-bar-n .down { color: var(--vh-down); font-size: 12px; margin-left: 4px; }
+
+.sh-how { padding: 18px 22px; margin-top: 20px; }
+
+@media (max-width: 560px) {
+  .sh-bars li { grid-template-columns: 20px 92px 1fr 64px; gap: 8px; }
+}

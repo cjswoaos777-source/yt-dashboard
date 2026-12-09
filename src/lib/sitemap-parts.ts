@@ -101,6 +101,8 @@ export function pagesUrls(): SitemapUrl[] {
         { loc: `${b}/dashboard`, changefreq: "hourly", priority: 0.9 },
         // [2026-10-29] 지금 만들 만한 영상 — 11-03 부터 작은 채널에서 터진 영상을 카테고리별로 (매시간 새로 고른다)
         { loc: `${b}/ideas`, changefreq: "hourly", priority: 0.9 },
+        // [2026-12-09] 쿠팡 쇼핑 영상 순위 — 한 페이지만 (필터는 ?v=·?w=·?f=·?cat=, canonical 은 /shopping)
+        { loc: `${b}/shopping`, changefreq: "daily", priority: 0.8 },
         // [2026-10-31] 벤치마킹(/dashboard/benchmarking)을 합친 '지금 뜨는 채널'. 벤치마킹 주소는 여기로 보낸다.
         { loc: `${b}/channel`, changefreq: "daily", priority: 0.8 },
         { loc: `${b}/tag`, changefreq: "hourly", priority: 0.8 },

@@ -20,6 +20,7 @@ export function SiteFooterNew() {
                         <Link href="/dashboard">{t("지금 뜨는 영상")}</Link>
                         <Link href="/channel">{t("지금 뜨는 채널")}</Link>
                         <Link href="/category">{t("카테고리별 순위")}</Link>
+                        <Link href="/shopping">{t("쿠팡 쇼핑 영상 순위")}</Link>
                         <Link href="/tier">{t("구독자 구간별 순위")}</Link>
                     </div>
                     <div>

@@ -45,6 +45,7 @@ export function pageTypeOf(path: string): string {
     if (path.startsWith("/tier")) return "tier";
     if (path.startsWith("/insights")) return "insights";
     if (path.startsWith("/ideas")) return "ideas";
+    if (path.startsWith("/shopping")) return "shopping";
     if (path.startsWith("/report")) return "report";
     if (path.startsWith("/subscribe")) return "subscribe";
     if (path.startsWith("/notice")) return "notice";
