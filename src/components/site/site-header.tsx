@@ -19,7 +19,7 @@ const MAIN = [
     { href: "/category", label: "카테고리", match: (p: string) => p.startsWith("/category") },
     { href: "/ideas", label: "만들 만한 영상", match: (p: string) => p.startsWith("/ideas") },
     // [2026-12-09] 쿠팡 쇼핑 영상 순위 (사용자 '이대로 정식 페이지')
-    { href: "/shopping", label: "쇼핑 순위", match: (p: string) => p.startsWith("/shopping") },
+    { href: "/shopping", label: "쇼핑 영상 순위", match: (p: string) => p.startsWith("/shopping") },
     { href: "/report", label: "주간 리포트", match: (p: string) => p.startsWith("/report") },
 ];
 const MORE = [

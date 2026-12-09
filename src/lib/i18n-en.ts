@@ -11,7 +11,7 @@ export const EN: Record<string, string> = {
     "지금 뜨는 채널": "Trending Channels",
     "카테고리": "Categories",
     "만들 만한 영상": "Video Ideas",
-    "쇼핑 순위": "Shopping",
+    "쇼핑 영상 순위": "Shopping",
     "쿠팡 쇼핑 영상 순위": "Coupang Shopping Videos",
     "주간 리포트": "Weekly Report",
     "더보기": "More",
