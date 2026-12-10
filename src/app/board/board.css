@@ -1,0 +1,48 @@
+/* 12-10 자유게시판. 카드·버튼·쪽 번호는 vh.css 부품을 쓰고, 여기엔 게시판에만 있는 것만 둔다. */
+.bd-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px; }
+.bd-head > div { display: grid; gap: 10px; }
+.bd-list { margin: 0; padding: 6px 0; list-style: none; border-radius: var(--vh-radius); background: var(--vh-surface); }
+.bd-list li + li { border-top: 1px solid var(--vh-surface-2); }
+.bd-list a { display: flex; align-items: center; gap: 16px; padding: 15px 22px; color: var(--vh-ink); text-decoration: none; }
+.bd-t { flex: 1; min-width: 0; display: flex; gap: 8px; font-size: 15px; font-weight: 600; }
+.bd-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-list a:hover .bd-t > span { text-decoration: underline; }
+.bd-t b { flex: none; color: var(--vh-brand-ink); font-variant-numeric: tabular-nums; }
+.bd-m { flex: none; display: flex; gap: 14px; color: var(--vh-ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+.bd-m time { min-width: 72px; text-align: right; }
+
+.bd-post, .bd-comments { display: grid; gap: 16px; }
+.bd-post h1 { font-size: 24px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.bd-comments h2 { font-size: 16px; font-weight: 700; }
+.bd-comments ul { margin: 0; padding: 0; list-style: none; }
+.bd-comments li { display: grid; gap: 6px; padding: 14px 0; border-top: 1px solid var(--vh-surface-2); }
+.bd-by { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--vh-ink-3); font-size: 13px; }
+.bd-by b { color: var(--vh-ink-2); }
+.bd-body { color: var(--vh-ink); font-size: 15px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bd-del { margin-left: auto; padding: 4px 6px; border: 0; background: none; color: var(--vh-ink-3); font: 600 13px/1.2 var(--vh-font); cursor: pointer; }
+.bd-del:hover { color: var(--vh-ink); text-decoration: underline; }
+.bd-delform { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.bd-delform .bd-del { margin: 0; }
+.bd-delform input { width: 120px; padding: 5px 9px; }
+
+.bd-form { display: grid; gap: 14px; }
+.bd-form label { display: grid; gap: 6px; color: var(--vh-ink-2); font-size: 13px; font-weight: 600; }
+.bd-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.bd-form input, .bd-form textarea, .bd-delform input { border: 1px solid #C9CFD6; border-radius: var(--vh-radius-sm); background: var(--vh-surface); color: var(--vh-ink); font: 400 16px/1.6 var(--vh-font); }
+.bd-form input, .bd-form textarea { width: 100%; padding: 10px 13px; }
+.bd-form textarea { resize: vertical; }
+.bd-form input:focus-visible, .bd-form textarea:focus-visible, .bd-delform input:focus-visible { outline: 2px solid var(--vh-ink); outline-offset: 1px; }
+.bd-form .bd-trap { position: absolute; left: -9999px; width: 1px; }
+.bd-end { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.bd-end small { color: var(--vh-ink-3); font-size: 12.5px; line-height: 1.6; }
+.bd-end .vh-cta { flex: none; border: 0; cursor: pointer; }
+.bd-end .vh-cta:disabled { opacity: 0.6; cursor: default; }
+.bd-error { color: var(--vh-up); font-size: 13.5px; font-weight: 600; }
+
+@media (max-width: 560px) {
+  .bd-list a { display: grid; gap: 5px; padding: 14px 16px; }
+  .bd-t > span { white-space: normal; overflow-wrap: anywhere; }
+  .bd-m time { min-width: 0; }
+}
+.bd-end small a { text-decoration: underline; }
+.bd-post h2 { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }

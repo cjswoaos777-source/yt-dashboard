@@ -34,6 +34,7 @@ export function SiteFooterNew() {
                         <b>{t("안내")}</b>
                         <Link href="/about">{t("소개")}</Link>
                         <Link href="/about/metrics">{t("지표 설명")}</Link>
+                        <Link href="/board">{t("자유게시판")}</Link>
                         <Link href="/notice">{t("공지사항")}</Link>
                         <Link href="/about#support" className="vh-footer-support">{t("☕ 후원하기")}</Link>
                     </div>

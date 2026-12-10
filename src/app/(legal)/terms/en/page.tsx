@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     alternates: { canonical: "/terms/en", languages: { ko: "/terms", en: "/terms/en" } },
 };
 
-const EFFECTIVE_DATE = "September 25, 2026";
+const EFFECTIVE_DATE = "December 10, 2026";
 
 export default function TermsEnPage() {
     return (
@@ -65,7 +65,20 @@ export default function TermsEnPage() {
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
             </p>
 
-            <h2>7. Changes and contact</h2>
+            <h2>7. Board</h2>
+            <ul>
+                <li>Authors keep the rights to, and are responsible for, their posts and comments. The Service uses them only to display them on the board.</li>
+                <li>
+                    Advertising, flooding, abuse, content that violates other people&apos;s privacy or rights, and unlawful
+                    content are not allowed, and the operator may delete them without notice.
+                </li>
+                <li>
+                    If a post violates your rights, send its address to{" "}
+                    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. We will review it and remove it.
+                </li>
+            </ul>
+
+            <h2>8. Changes and contact</h2>
             <p>
                 When these terms change, we post them on this page with a new effective date. Contact:{" "}
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.

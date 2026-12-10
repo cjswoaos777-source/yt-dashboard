@@ -18,6 +18,7 @@ export const EN: Record<string, string> = {
     "구독자 구간": "Subscriber Tiers",
     "태그": "Tags",
     "인사이트": "Insights",
+    "자유게시판": "Board",
     "공지사항": "Notices",
     "소개": "About",
     "☕ 후원": "☕ Support",

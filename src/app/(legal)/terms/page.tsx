@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     alternates: { canonical: "/terms", languages: { ko: "/terms", en: "/terms/en" } },
 };
 
-const EFFECTIVE_DATE = "2026년 9월 25일";
+const EFFECTIVE_DATE = "2026년 12월 10일";
 
 export default function TermsPage() {
     return (
@@ -64,7 +64,20 @@ export default function TermsPage() {
                 중단을 원하시면 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> 으로 알려 주세요.
             </p>
 
-            <h2>7. 약관 변경과 문의</h2>
+            <h2>7. 자유게시판</h2>
+            <ul>
+                <li>글과 댓글의 권리와 책임은 쓴 사람에게 있습니다. 서비스는 게시판에 보여 주는 데에만 씁니다.</li>
+                <li>
+                    광고, 도배, 욕설, 다른 사람의 개인정보나 권리를 침해하는 내용, 법에 어긋나는 내용은 올릴 수 없으며,
+                    운영자가 알리지 않고 지울 수 있습니다.
+                </li>
+                <li>
+                    내 권리를 침해하는 글을 발견하면 글 주소와 함께{" "}
+                    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> 으로 알려 주세요. 확인한 뒤 지우겠습니다.
+                </li>
+            </ul>
+
+            <h2>8. 약관 변경과 문의</h2>
             <p>
                 약관이 바뀌면 이 페이지에 시행일과 함께 게시합니다. 문의는{" "}
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> 으로 보내 주세요.

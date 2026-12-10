@@ -26,6 +26,7 @@ const MORE = [
     { href: "/tier", label: "구독자 구간" },
     { href: "/tag", label: "태그" },
     { href: "/insights", label: "인사이트" },
+    { href: "/board", label: "자유게시판" },
     { href: "/notice", label: "공지사항" },
     { href: "/about", label: "소개" },
 ];
