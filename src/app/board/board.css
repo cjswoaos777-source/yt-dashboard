@@ -46,3 +46,8 @@
 }
 .bd-end small a { text-decoration: underline; }
 .bd-post h2 { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+
+/* [2026-12-13] 운영자 답글 */
+.bd-comments li.bd-admin { margin: 0 -12px; padding: 14px 12px; border-radius: 10px; background: var(--vh-surface-2); border-top-color: transparent; }
+.bd-badge { padding: 1px 7px; border: 1px solid currentColor; border-radius: 999px; color: var(--vh-brand-ink); font-size: 11px; font-weight: 700; line-height: 1.4; }
+.vh-cta.bd-danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }

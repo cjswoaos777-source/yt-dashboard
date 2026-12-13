@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminDelete, adminGet, remove, write } from "@/lib/board";
+import { adminDelete, adminGet, adminReply, remove, write } from "@/lib/board";
 import { isToken } from "@/lib/subscribe";
 
 /** 자유게시판 쓰기·지우기. 길이·링크·횟수 검사는 DB 함수가 하고, 여기서는 답을 우리말로 바꾼다. */
@@ -64,8 +64,14 @@ export async function POST(req: Request) {
             if (r === "missing") return fail("이미 지워진 글이에요.", 404);
             return ok();
         }
-        if (b.action === "admin-get" || b.action === "admin-delete") {
+        if (b.action === "admin-get" || b.action === "admin-delete" || b.action === "admin-reply") {
             if (!isToken(b.token)) return fail("링크가 잘못됐어요.");
+            if (b.action === "admin-reply") {
+                const r = await adminReply(b.token, clean(b.body));
+                if (r.error === "body") return fail("답글을 1~1,000자로 써 주세요.");
+                if (r.error) return fail("이미 지워진 글이에요.", 404);
+                return ok({ id: r.id, post: r.post });
+            }
             if (b.action === "admin-get") {
                 const item = await adminGet(b.token);
                 return item ? ok({ item }) : fail("이미 지워진 글이에요.", 404);

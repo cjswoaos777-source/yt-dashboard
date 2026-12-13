@@ -23,10 +23,12 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                 {post.comments.length > 0 && (
                     <ul>
                         {post.comments.map((c) => (
-                            <li key={c.id}>
+                            <li key={c.id} className={c.admin ? "bd-admin" : undefined}>
                                 <div className="bd-by">
-                                    <b>{c.nick}</b><time dateTime={c.at}>{when(c.at)}</time>
-                                    <DeleteButton postId={post.id} commentId={c.id} />
+                                    <b>{c.nick}</b>
+                                    {c.admin && <span className="bd-badge">운영자</span>}
+                                    <time dateTime={c.at}>{when(c.at)}</time>
+                                    {!c.admin && <DeleteButton postId={post.id} commentId={c.id} />}
                                 </div>
                                 <p className="bd-body">{c.body}</p>
                             </li>

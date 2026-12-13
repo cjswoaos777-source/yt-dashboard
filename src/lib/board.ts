@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
  * (utube_rank/sql/steps/26_board.sql). 표에는 직접 못 닿고, 함수는 비밀번호를 돌려주지 않는다.
  * 새 글 알림 메일과 글 받기 멈춤은 utube_rank/board_mail.py.
  */
-export type Comment = { id: number; nick: string; body: string; at: string };
+export type Comment = { id: number; nick: string; body: string; at: string; admin?: boolean };
 export type Post = { id: number; nick: string; title: string; body: string; at: string; comments: Comment[] };
 export type PostRow = { id: number; nick: string; title: string; at: string; comments: number };
 
@@ -29,6 +29,9 @@ export const remove = (postId: number, commentId: number | null, pw: string, ip:
 export type AdminItem = { kind: "post" | "comment"; post: number; nick: string; title: string | null; body: string };
 export const adminGet = (token: string) => call<AdminItem | null>("board_admin_get", { p_token: token });
 export const adminDelete = (token: string) => call<string>("board_admin_delete", { p_token: token });
+/** [2026-12-13] 운영자 답글. 닉네임은 '운영자'로 고정, 사이트에 운영자 표시가 붙는다 (27_board_reply.sql) */
+export const adminReply = (token: string, body: string) =>
+    call<{ id?: number; post?: number; error?: string }>("board_admin_reply", { p_token: token, p_body: body });
 
 /** 오늘 글은 시각, 그 전 글은 날짜 (한국 시간) */
 export function when(iso: string) {
