@@ -47,7 +47,7 @@ export function BarChart({
                                 </div>
                             </td>
                             <td className="w-28 whitespace-nowrap px-4 py-2 text-right">
-                                <span className="text-[13px] font-semibold tabular-nums text-[#1A1A1A]">
+                                <span className="text-[13px] font-semibold tabular-nums text-heading">
                                     {r.value.toLocaleString()}
                                     {unit}
                                 </span>

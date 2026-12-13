@@ -748,3 +748,88 @@ tr[data-top] > .vh-trk { color: var(--vh-brand); }
 .vh-pop-list { display: grid; gap: 8px; margin: 10px 0; padding: 0; list-style: none; color: var(--vh-ink-2); font-size: 13px; line-height: 1.6; }
 .vh-pop-list strong { margin-right: 4px; }
 .vh-dim { opacity: 0.55; transition: opacity 0.15s; }
+
+/* ── 다크모드 (2026-12-13) ─────────────────────────────────
+ * 휴대폰·PC 가 다크모드면 저절로 바뀐다(버튼 없음). 색 변수만 바꾸고,
+ * 위에서 색을 직접 적은 곳만 아래에서 다시 칠한다. 썸네일 위 글자·카카오 버튼은 그대로.
+ */
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --vh-bg: #0F1115;
+    --vh-surface: #1A1D23;
+    --vh-surface-2: #23272E;
+    --vh-ink: #ECEEF1;
+    --vh-ink-2: #B4BBC5;
+    --vh-ink-3: #8E97A3;
+    --vh-line: #2C3139;
+    --vh-brand: #FF6A33;
+    --vh-brand-ink: #FF8F5C;
+    --vh-up: #FF5C6C;
+    --vh-down: #5B9BFF;
+    /* 예전 Tailwind 화면의 회색 단계를 뒤집는다 (bg-neutral-100 → 어두운 판, text-neutral-700 → 밝은 글자) */
+    --color-neutral-50: #1A1D23;
+    --color-neutral-100: #23272E;
+    --color-neutral-200: #2C3139;
+    --color-neutral-300: #3A4049;
+    --color-neutral-400: #6B7480;
+    --color-neutral-500: #8E97A3;
+    --color-neutral-600: #A9B1BB;
+    --color-neutral-700: #C4CAD2;
+    --color-neutral-800: #DDE1E6;
+    --color-neutral-900: #ECEEF1;
+    --color-stone-200: #2C3139;
+  }
+  .bg-white { background-color: var(--vh-surface); }
+  .bg-white\/90 { background-color: rgb(26 29 35 / 0.9); }
+  .bg-neutral-900, .bg-neutral-800, .bg-neutral-700 { background-color: #3A4049; }
+  .border-neutral-900 { border-color: #3A4049; }
+
+  .vh-head { background: rgba(15, 17, 21, 0.9); }
+  .vh-support-link { border-color: #5A2E1A; background: #2A1A12; }
+  .vh-support-link:hover { background: #3A2216; }
+  .vh-navmore[open] > div, .vh-pop { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); }
+
+  /* 밝은 글자색(--vh-ink)을 바탕으로 쓰는 버튼은 글자를 어둡게 */
+  .vh-seg button[aria-pressed="true"], .vh-chip[aria-pressed="true"], .vh-filter-count,
+  .vh-cta, .vh-pager a[aria-current="page"], .vh-steps-n { color: var(--vh-bg); }
+  .vh-cta:hover { background: #FFFFFF; }
+  .vh-support a { background: #E0531C; }
+  .vh-support a:hover { background: #C2410C; }
+
+  .vh-notice-tag, .vh-tags span, .vh-art-tag, .vh-newage, .vh-idea-badge { background: rgba(255, 106, 51, 0.16); }
+  .vh-tabs { background: var(--vh-line); }
+  .vh-tabs button[aria-pressed="true"] { box-shadow: none; }
+  .vh-btn-ghost:hover, .vh-loadmore button:hover { border-color: #4A515C; }
+  .vh-filter summary { border-color: #4A515C; }
+  .vh-formula-row i, .vh-ext, .vh-dot { color: #6B7480; }
+  .vh-row, .vh-rrow { border-top-color: var(--vh-line); }
+  .vh-rrow:hover, .vh-table tbody tr:hover { background: #20242B; }
+  .vh-error { background: #2A1618; }
+  .vh-error b { color: #FF8A8A; }
+  .vh-error p { color: #FF9C9C; }
+  .vh-skel { background: linear-gradient(90deg, #23272E 0%, #2C3139 50%, #23272E 100%); background-size: 200% 100%; }
+  .vh-alert, .vh-idea-tip { background: #2B2210; color: #F3D7A1; }
+  .vh-alert strong { color: #FFE3B0; }
+  .vh-badge-warn { background: #2E2410; color: #F5C46B; }
+  .vh-badge-new { background: #0F2A1D; color: #5FD39A; }
+  .vh-spark-gap { color: #F5C46B; }
+  .vh-share, .vh-support, .vh-about-maker { background: linear-gradient(135deg, #2A1A12 0%, var(--vh-surface) 65%); }
+  .vh-barchart { background: var(--vh-surface-2); }
+  .vh-barchart tr + tr { border-top-color: var(--vh-line); }
+  .vh-bar-track { background: var(--vh-line); }
+  .vh-bar { background: #8E97A3; }
+
+  /* 공지 분류·구독 완료 상자처럼 옅은 색 바탕 */
+  .bg-blue-50 { background-color: rgba(91, 155, 255, 0.14); }
+  .bg-emerald-50 { background-color: rgba(52, 199, 123, 0.12); }
+  .bg-red-50 { background-color: rgba(255, 92, 108, 0.14); }
+  .border-blue-200, .border-emerald-200, .border-red-200 { border-color: transparent; }
+  .text-blue-700 { color: #8DB8FF; }
+  .text-emerald-700, .text-emerald-800, .text-emerald-900 { color: #7EE0AE; }
+  .text-red-700, .text-red-600 { color: #FF8A8A; }
+
+  .bd-form input, .bd-form textarea, .bd-delform input { border-color: #3A4049; }
+  .sh-stats { border-top-color: var(--vh-line); }
+  .sh-bar-prev { background: var(--vh-line); }
+}

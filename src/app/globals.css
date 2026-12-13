@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
   --color-background: var(--background);
@@ -89,13 +89,15 @@ body {
   --sidebar-ring: #1A1A1A;
 }
 
-.dark {
-  --background: #111111;
-  --foreground: #A1A1AA;
-  --heading: #FAFAFA;
-  --card: #18181A;
+/* 휴대폰·PC 가 다크모드면 저절로 (vh.css 다크모드와 같은 색) */
+@media (prefers-color-scheme: dark) {
+:root {
+  --background: #0F1115;
+  --foreground: #B4BBC5;
+  --heading: #ECEEF1;
+  --card: #1A1D23;
   --card-foreground: #FAFAFA;
-  --popover: #111111;
+  --popover: #1A1D23;
   --popover-foreground: #FAFAFA;
   --primary: #FAFAFA;
   --primary-foreground: #111111;
@@ -106,15 +108,15 @@ body {
   --accent: #27272A;
   --accent-foreground: #FAFAFA;
   --destructive: #7F1D1D;
-  --border: #27272A;
-  --input: #27272A;
+  --border: #2C3139;
+  --input: #2C3139;
   --ring: #D4D4D8;
   --chart-1: #FAFAFA;
   --chart-2: #D4D4D8;
   --chart-3: #A1A1AA;
   --chart-4: #71717A;
   --chart-5: #52525B;
-  --sidebar: #111111;
+  --sidebar: #1A1D23;
   --sidebar-foreground: #FAFAFA;
   --sidebar-primary: #FAFAFA;
   --sidebar-primary-foreground: #111111;
@@ -122,6 +124,7 @@ body {
   --sidebar-accent-foreground: #FAFAFA;
   --sidebar-border: #27272A;
   --sidebar-ring: #D4D4D8;
+}
 }
 
 @layer base {
@@ -142,7 +145,7 @@ body {
   font-weight: 700;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
-  color: #1A1A1A;
+  color: var(--heading);
   letter-spacing: -0.02em;
 }
 .prose-notice h3 {
@@ -150,7 +153,7 @@ body {
   font-weight: 700;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
-  color: #1A1A1A;
+  color: var(--heading);
 }
 .prose-notice p {
   margin-bottom: 1rem;
@@ -168,17 +171,17 @@ body {
 }
 .prose-notice strong {
   font-weight: 700;
-  color: #1A1A1A;
+  color: var(--heading);
 }
 .prose-notice em { font-style: italic; }
 .prose-notice a {
-  color: #1A1A1A;
+  color: var(--heading);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.prose-notice a:hover { color: #555555; }
+.prose-notice a:hover { color: var(--foreground); }
 .prose-notice code {
-  background: #F3F3F3;
+  background: var(--muted);
   padding: 0.15rem 0.4rem;
   border-radius: 4px;
   font-size: 0.9em;
@@ -198,14 +201,14 @@ body {
   color: inherit;
 }
 .prose-notice blockquote {
-  border-left: 3px solid #EAEAEE;
+  border-left: 3px solid var(--border);
   padding-left: 1rem;
-  color: #888888;
+  color: var(--muted-foreground);
   font-style: italic;
   margin: 1rem 0;
 }
 .prose-notice hr {
   border: none;
-  border-top: 1px solid #EAEAEE;
+  border-top: 1px solid var(--border);
   margin: 2rem 0;
 }

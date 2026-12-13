@@ -103,7 +103,7 @@ export function SparklineChart({ points }: { points: SparklinePoint[] }) {
                             <polygon
                                 key={`area-${si}`}
                                 points={`${seg[0].x.toFixed(1)},${H} ${seg.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ")} ${seg[seg.length - 1].x.toFixed(1)},${H}`}
-                                fill="#FF5A1F"
+                                fill="var(--vh-brand)"
                                 fillOpacity="0.08"
                             />
                         ) : null,
@@ -113,7 +113,7 @@ export function SparklineChart({ points }: { points: SparklinePoint[] }) {
                             key={`seg-${si}`}
                             points={seg.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ")}
                             fill="none"
-                            stroke="#191F28"
+                            stroke="var(--vh-ink)"
                             strokeWidth="2"
                             strokeLinejoin="round"
                             strokeLinecap="round"
@@ -126,8 +126,8 @@ export function SparklineChart({ points }: { points: SparklinePoint[] }) {
                             cx={c.x}
                             cy={c.y}
                             r="3"
-                            fill={i === coords.length - 1 ? "#FF5A1F" : "#FFFFFF"}
-                            stroke={i === coords.length - 1 ? "#FF5A1F" : "#191F28"}
+                            fill={i === coords.length - 1 ? "var(--vh-brand)" : "var(--vh-surface)"}
+                            stroke={i === coords.length - 1 ? "var(--vh-brand)" : "var(--vh-ink)"}
                             strokeWidth="2"
                             vectorEffect="non-scaling-stroke"
                         />
