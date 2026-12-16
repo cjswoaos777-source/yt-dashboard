@@ -16,6 +16,34 @@ const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 let _client: SupabaseClient | null = null;
 
+/**
+ * [2026-12-16] Supabase 요청 하나가 기다리는 최대 시간(ms).
+ *
+ * 12-16 06:05~07:24 Supabase(Nano)가 멈췄을 때 요청이 답을 못 받고 매달려, 채널 상세 한 번이
+ * 평소 1초 → 200초 넘게 걸렸다(Vercel 'Function Duration 22배' 경고, 실행 시간만큼 요금).
+ * 평소 조회는 수십 ms~2초 안쪽이고 DB 쪽 anon 제한도 3초라, 10초를 넘기면 이미 고장으로 보고 끊는다.
+ * 끊으면 호출부는 평소 실패와 똑같이 처리한다(오류 화면 또는 저장된 화면).
+ */
+const REQUEST_TIMEOUT_MS = 10_000;
+
+/**
+ * 시간 제한을 붙인 fetch.
+ *
+ * AbortController.abort() 로 끊어 'AbortError' 가 나게 한다. postgrest-js 는 AbortError 면 다시
+ * 시도하지 않고 바로 던진다(다른 네트워크 오류는 1·2·4초 쉬며 3번 더 시도해, 끊고 또 기다리게 된다).
+ * 520·503 처럼 빨리 돌아오는 일시 오류의 재시도는 그대로 둔다.
+ */
+function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+    const outer = init?.signal;
+    if (outer) {
+        if (outer.aborted) ctrl.abort();
+        else outer.addEventListener("abort", () => ctrl.abort(), { once: true });
+    }
+    return fetch(input, { ...init, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+}
+
 /** 클라이언트를 만들어 재사용한다. 환경변수가 없으면 명확히 실패시킨다. */
 export function supabase(): SupabaseClient {
     if (!URL || !ANON) {
@@ -27,6 +55,7 @@ export function supabase(): SupabaseClient {
     if (!_client) {
         _client = createClient(URL, ANON, {
             auth: { persistSession: false },
+            global: { fetch: fetchWithTimeout },
         });
     }
     return _client;
