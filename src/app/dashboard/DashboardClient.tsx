@@ -66,6 +66,7 @@ type PeriodState = "new" | "7d";
 const LANG_CHIPS: { code: string; label: string }[] = [
     { code: "en", label: "영어" },
     { code: "hi", label: "힌디어" },
+    { code: "inx", label: "그 밖의 인도 언어" },
     { code: "es", label: "스페인어" },
     { code: "ja", label: "일본어" },
     { code: "id", label: "인도네시아어" },
@@ -77,6 +78,16 @@ const LANG_CHIPS: { code: string; label: string }[] = [
     { code: "zh", label: "중국어" },
 ];
 const LANG_CODES = new Set(LANG_CHIPS.map((c) => c.code));
+// [2026-12-19] 게시판 요청 '인도 빼고 해외 전체'. 힌디어만 빼면 타밀어·텔루구어 등이 남아서 한 칩으로 묶는다.
+const LANG_GROUPS: Record<string, string[]> = { inx: ["ta", "te", "ml", "kn", "mr", "gu", "pa"] };
+
+type LangMode = "only" | "except";
+
+/** 주소의 'en,ja' 를 아는 코드만 골라 칩 순서로 되돌린다. */
+function parseLangParam(raw: string | null): string[] {
+    const picked = new Set((raw ?? "").split(",").filter((c) => LANG_CODES.has(c)));
+    return LANG_CHIPS.map((c) => c.code).filter((c) => picked.has(c));
+}
 /**
  * 처음에 그리는 개수.
  *
@@ -417,9 +428,14 @@ export function DashboardClient({
     }
 
     // 언어는 해외일 때만 의미가 있다. 국내 링크에 lang 이 붙어 있으면 무시한다.
-    function initLang(): string | null {
-        const v = searchParams.get("lang");
-        return v && LANG_CODES.has(v) && initOrigin() === "IMPORTED" ? v : null;
+    // lang=en,ja 는 '이 언어만', langx=hi 는 '이 언어 빼고'.
+    function initLangMode(): LangMode {
+        return !parseLangParam(searchParams.get("lang")).length && parseLangParam(searchParams.get("langx")).length
+            ? "except" : "only";
+    }
+    function initLangs(): string[] {
+        if (initOrigin() !== "IMPORTED") return [];
+        return parseLangParam(searchParams.get(initLangMode() === "except" ? "langx" : "lang"));
     }
     // [2026-11-08] 범위. 기본(신규 영상)은 파라미터를 안 붙이고, 7일은 period=7d.
     function initPeriod(): PeriodState {
@@ -430,7 +446,12 @@ export function DashboardClient({
     const [period, setPeriodState] = useState<PeriodState>(initPeriod);
     const [isShorts, setIsShortsState] = useState<ShortsState>(initIsShorts);
     const [origin, setOriginState] = useState<OriginState>(initOrigin);
-    const [lang, setLangState] = useState<string | null>(initLang);
+    const [langs, setLangsState] = useState<string[]>(initLangs);
+    const [langMode, setLangModeState] = useState<LangMode>(initLangMode);
+    const langParam = langMode === "except" ? "langx" : "lang";
+    const langQuery = origin === "IMPORTED" && langs.length
+        ? `&${langParam}=${langs.flatMap((c) => LANG_GROUPS[c] ?? [c]).join(",")}`
+        : "";
     const [category, setCategoryState] = useState<string | null>(searchParams.get("category"));
     const [tier, setTierState] = useState<TierKey>(initTier);
     // 지금 몇 개까지 그릴지. 필터를 바꾸면 다시 처음부터 본다(아래 useEffect).
@@ -458,13 +479,22 @@ export function DashboardClient({
     function setOrigin(v: OriginState) {
         setOriginState(v);
         const leavingImported = v !== "IMPORTED";
-        if (leavingImported) setLangState(null);
+        if (leavingImported) { setLangsState([]); setLangModeState("only"); }
         syncUrl({
             region: v === "DOMESTIC" ? null : v === "IMPORTED" ? "해외" : "전체",
-            ...(leavingImported && { lang: null }),
+            ...(leavingImported && { lang: null, langx: null }),
         });
     }
-    function setLang(v: string | null) { setLangState(v); syncUrl({ lang: v }); }
+    function setLangs(mode: LangMode, next: string[]) {
+        setLangModeState(mode);
+        setLangsState(next);
+        const value = next.length ? next.join(",") : null;
+        // 첫 키가 GA 에 남는 필터 이름이라 지금 쓰는 쪽을 먼저 둔다.
+        syncUrl(mode === "except" ? { langx: value, lang: null } : { lang: value, langx: null });
+    }
+    function toggleLang(code: string) {
+        setLangs(langMode, LANG_CHIPS.map((c) => c.code).filter((c) => (c === code ? !langs.includes(c) : langs.includes(c))));
+    }
     function setPeriod(v: PeriodState) { setPeriodState(v); syncUrl({ period: v === "7d" ? "7d" : null }); }
     function setCategory(v: string | null) { setCategoryState(v); syncUrl({ category: v }); }
     function setTier(v: TierKey) { setTierState(v); syncUrl({ tier: v === "all" ? null : v }); }
@@ -505,7 +535,7 @@ export function DashboardClient({
         const source = isSupabase
             ? `/api/ranking?tier=${tier}&limit=1000` +
               (origin ? `&origin=${origin}` : "") +
-              (origin === "IMPORTED" && lang ? `&lang=${lang}` : "") +
+              langQuery +
               (isShorts === true ? "&format=Shorts" : isShorts === false ? "&format=Long-form" : "") +
               (category ? `&category=${encodeURIComponent(category)}` : "") +
               (sortBy !== "hourly_views" ? `&sort=${sortBy}` : "") +
@@ -531,7 +561,7 @@ export function DashboardClient({
             })
             .catch((e) => { if (seq === requestSeq.current) setError(e.message); })
             .finally(() => { if (seq === requestSeq.current) setLoading(false); });
-    }, [tier, origin, lang, isShorts, category, sortBy, period]);
+    }, [tier, origin, langQuery, isShorts, category, sortBy, period]);
 
     useEffect(() => { refetch(); }, [refetch]);
 
@@ -562,7 +592,7 @@ export function DashboardClient({
     // (200개를 펼쳐둔 상태에서 카테고리를 바꾸면 엉뚱하게 200개가 그대로 보인다)
     useEffect(() => {
         setVisibleCount(DISPLAY_LIMIT);
-    }, [isShorts, origin, lang, category, sortBy, tier, period]);
+    }, [isShorts, origin, langQuery, category, sortBy, tier, period]);
 
     // 카테고리 칩은 화면 글자(한글 이름) 순서로 세운다. 영어 화면은 원래 이름 그대로.
     const catLabel = useCallback((c: string) => (uiLang === "en" ? c : categoryKo(c)), [uiLang]);
@@ -695,12 +725,21 @@ export function DashboardClient({
                 {origin === "IMPORTED" && isSupabase && (
                     <div className="vh-filter-row">
                         <span>{t("언어")}</span>
+                        <div style={{ display: "grid", gap: 8 }}>
                         <div className="vh-chips">
-                            <Pill active={lang === null} onClick={() => setLang(null)}>{t("전체")}</Pill>
+                            <Pill active={langMode === "only"} onClick={() => setLangs("only", langs)}>{t("고른 언어만")}</Pill>
+                            <Pill active={langMode === "except"} onClick={() => setLangs("except", langs)}>{t("고른 언어 빼고")}</Pill>
+                        </div>
+                        <div className="vh-chips">
+                            <Pill active={langs.length === 0} onClick={() => setLangs(langMode, [])}>{t("전체")}</Pill>
                             {LANG_CHIPS.map(({ code, label }) => (
-                                <Pill key={code} active={lang === code} onClick={() => setLang(code)}>{t(label)}</Pill>
+                                <Pill key={code} active={langs.includes(code)} onClick={() => toggleLang(code)}>{t(label)}</Pill>
                             ))}
                         </div>
+                        </div>
+                        <p className="vh-filter-note">
+                            {t("언어는 여러 개 고를 수 있어요.")}
+                        </p>
                     </div>
                 )}
 

@@ -130,7 +130,9 @@ export async function fetchRanking(opts: {
      * 지역과 같은 이유로 서버에서 거른다 — 해외 상위 1,000건은 영어·힌디가
      * 절반이라, 화면에서 걸러내면 일본어 같은 언어는 몇 건 안 남는다.
      */
-    lang?: string;
+    lang?: string[];
+    /** [2026-12-19] 뺄 언어. 언어를 모르는 영상(null)은 남긴다. lang 이 있으면 쓰지 않는다. */
+    exceptLang?: string[];
     /**
      * [2026-10-16] 형식·카테고리·정렬도 서버에서 고른다.
      *
@@ -163,7 +165,9 @@ export async function fetchRanking(opts: {
     // 'all' 은 구간 구분 없이 전체. 나머지는 sub_tier 로 좁힌다.
     if (tier !== "all") q = q.eq("sub_tier", tier);
     if (opts.origin) q = q.eq("origin_type", opts.origin);
-    if (opts.lang) q = q.eq("audio_lang", opts.lang);
+    if (opts.lang?.length) q = q.in("audio_lang", opts.lang);
+    // 값은 API 라우트가 소문자 2~3자 코드만 통과시킨다. NOT IN 만 쓰면 null 행이 함께 빠진다.
+    else if (opts.exceptLang?.length) q = q.or(`audio_lang.is.null,audio_lang.not.in.(${opts.exceptLang.join(",")})`);
     if (opts.format) q = q.eq("is_shorts", opts.format === "Shorts");
     if (opts.category) q = q.eq("category_name", opts.category);
 

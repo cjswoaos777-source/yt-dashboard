@@ -38,13 +38,14 @@ type Format = "Shorts" | "Long-form" | undefined;
 
 // [2026-11-08] v6: 응답에 published_at 이 붙고 '7일 안'(period=7d)이 생겼다. 옛 항목을 쓰지 않게 올린다.
 const cachedRanking = (
-    version: string, tier: TierKey, origin: Origin, lang: string | undefined,
+    version: string, tier: TierKey, origin: Origin, lang: string[], exceptLang: string[],
     format: Format, category: string | undefined, sort: RankingSort, period: RankingPeriod,
     limit: number, offset: number,
 ) =>
     unstable_cache(
-        () => fetchRanking({ tier, origin, lang, format, category, sort, period, limit, offset }),
-        ["api-ranking-v6", version, period, tier, origin ?? "all", lang ?? "any",
+        () => fetchRanking({ tier, origin, lang, exceptLang, format, category, sort, period, limit, offset }),
+        ["api-ranking-v6", version, period, tier, origin ?? "all",
+         lang.length ? lang.join(",") : exceptLang.length ? `-${exceptLang.join(",")}` : "any",
          format ?? "any", category ?? "any", sort, String(limit), String(offset)],
         { revalidate: REVALIDATE_SECONDS },
     )();
@@ -52,6 +53,13 @@ const cachedRanking = (
 // 언어 코드는 'en', 'hi', 'zh' 처럼 소문자 2~3자다. 그 밖의 값은 캐시 키만
 // 늘리고 결과는 빈 배열이라 받지 않는다.
 const LANG_RE = /^[a-z]{2,3}$/;
+const MAX_LANGS = 20;
+
+// [2026-12-19] 쉼표로 여러 개를 받는다. 고른 순서가 달라도 같은 캐시를 쓰게 정렬한다.
+function parseLangs(raw: string | null): string[] {
+    if (!raw) return [];
+    return [...new Set(raw.split(",").filter((v) => LANG_RE.test(v)))].sort().slice(0, MAX_LANGS);
+}
 
 // 카테고리는 YouTube 영문 이름('People & Blogs' 등)이다. 그 밖의 값은 캐시 키만 늘린다.
 const CATEGORY_RE = /^[A-Za-z &]{2,40}$/;
@@ -77,8 +85,9 @@ export async function GET(request: Request) {
         rawOrigin === "DOMESTIC" || rawOrigin === "IMPORTED" ? rawOrigin : undefined;
 
     // 언어 필터. 해외 탭에서만 의미가 있지만 서버는 조합을 제한하지 않는다.
-    const rawLang = searchParams.get("lang");
-    const lang = rawLang && LANG_RE.test(rawLang) ? rawLang : undefined;
+    // lang = 이 언어만, langx = 이 언어 빼고. 둘 다 오면 lang 만 쓴다.
+    const lang = parseLangs(searchParams.get("lang"));
+    const exceptLang = lang.length ? [] : parseLangs(searchParams.get("langx"));
 
     const rawFormat = searchParams.get("format");
     const format: Format = rawFormat === "Shorts" || rawFormat === "Long-form" ? rawFormat : undefined;
@@ -101,7 +110,7 @@ export async function GET(request: Request) {
         // '7일 안'은 두 표를 합친 것이라 7일 쪽 표가 바뀐 시각도 버전에 넣는다.
         const weekSyncedAt = period === "7d" ? await fetchWeekVersion() : "";
         const version = period === "7d" ? `${baseVersion}|${weekSyncedAt}` : baseVersion;
-        const rows = await cachedRanking(version, tier, origin, lang, format, category, sort, period, limit, offset);
+        const rows = await cachedRanking(version, tier, origin, lang, exceptLang, format, category, sort, period, limit, offset);
         // CDN 캐시는 다음 스냅샷이 올 때까지만. 그 뒤엔 짧게 잡아 자주 확인한다.
         // stale-while-revalidate 를 두지 않는 이유: 만료 뒤 옛 응답을 내보내며
         // 뒤에서 갱신하면, 그 옛 응답이 또 한 시간 캐시되는 일이 있었다.
