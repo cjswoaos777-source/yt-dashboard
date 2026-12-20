@@ -148,9 +148,31 @@ export async function fetchRanking(opts: {
     sort?: RankingSort;
     /** [2026-11-08] 'new'(기본) 또는 '7d'. RankingPeriod 주석 참고. */
     period?: RankingPeriod;
+    /** [2026-12-20] 이 영상들만 (AI 영상 목록). 주소 길이 때문에 나눠 묻고 합쳐서 다시 줄 세운다. */
+    ids?: string[];
     limit?: number;
     offset?: number;
 }): Promise<RankingRow[]> {
+    const limit = Math.min(opts.limit ?? 500, MAX_ROWS);
+    const offset = Math.max(opts.offset ?? 0, 0);
+    const sortColumn = RANKING_SORT_COLUMNS[opts.sort ?? "hourly_views"];
+
+    if (opts.ids) {
+        const { ids, ...rest } = opts;
+        const chunks: string[][] = [];
+        for (let i = 0; i < ids.length; i += ID_CHUNK) chunks.push(ids.slice(i, i + ID_CHUNK));
+        const parts = await Promise.all(chunks.map((c) => queryRanking({ ...rest, limit: MAX_ROWS, offset: 0 }, c)));
+        return parts.flat()
+            .sort((a, b) => (b[sortColumn] ?? 0) - (a[sortColumn] ?? 0))
+            .slice(offset, offset + limit);
+    }
+    return queryRanking(opts);
+}
+
+/** .in() 은 주소에 실려서 한 번에 너무 많이 넣을 수 없다 (영상 ID 11자 × 300 ≈ 3.6KB). */
+const ID_CHUNK = 300;
+
+async function queryRanking(opts: Omit<Parameters<typeof fetchRanking>[0], "ids">, ids?: string[]): Promise<RankingRow[]> {
     const tier = opts.tier ?? "all";
     const limit = Math.min(opts.limit ?? 500, MAX_ROWS);
     const offset = Math.max(opts.offset ?? 0, 0);
@@ -170,6 +192,7 @@ export async function fetchRanking(opts: {
     else if (opts.exceptLang?.length) q = q.or(`audio_lang.is.null,audio_lang.not.in.(${opts.exceptLang.join(",")})`);
     if (opts.format) q = q.eq("is_shorts", opts.format === "Shorts");
     if (opts.category) q = q.eq("category_name", opts.category);
+    if (ids) q = q.in("video_id", ids);
 
     const { data, error } = await q;
     if (error) throw new Error(`Supabase ranking 조회 실패: ${error.message}`);

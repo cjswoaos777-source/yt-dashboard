@@ -3,6 +3,7 @@ import {
     fetchRanking, fetchRankingVersion, fetchWeekVersion, rankingCacheSeconds, RANKING_SORT_COLUMNS,
     type TierKey, type RankingSort, type RankingPeriod,
 } from "@/lib/supabase";
+import { loadAiVideos, type AiKind } from "@/lib/ai-videos";
 
 /**
  * 대시보드 랭킹 API.
@@ -18,6 +19,8 @@ import {
 
 // 데이터가 매시간 갱신되므로 요청 시점에 캐시 여부를 판단한다.
 export const dynamic = "force-dynamic";
+
+const AI_KINDS: AiKind[] = ["drama", "music", "ani", "other"];
 
 const VALID_TIERS: TierKey[] = ["all", "tier1", "tier2", "tier3", "micro"];
 
@@ -40,13 +43,13 @@ type Format = "Shorts" | "Long-form" | undefined;
 const cachedRanking = (
     version: string, tier: TierKey, origin: Origin, lang: string[], exceptLang: string[],
     format: Format, category: string | undefined, sort: RankingSort, period: RankingPeriod,
-    limit: number, offset: number,
+    limit: number, offset: number, ai: { key: string; ids: string[] } | null,
 ) =>
     unstable_cache(
-        () => fetchRanking({ tier, origin, lang, exceptLang, format, category, sort, period, limit, offset }),
+        () => fetchRanking({ tier, origin, lang, exceptLang, format, category, sort, period, limit, offset, ids: ai?.ids }),
         ["api-ranking-v6", version, period, tier, origin ?? "all",
          lang.length ? lang.join(",") : exceptLang.length ? `-${exceptLang.join(",")}` : "any",
-         format ?? "any", category ?? "any", sort, String(limit), String(offset)],
+         format ?? "any", category ?? "any", sort, String(limit), String(offset), ...(ai ? [ai.key] : [])],
         { revalidate: REVALIDATE_SECONDS },
     )();
 
@@ -105,18 +108,25 @@ export async function GET(request: Request) {
     const limit = Math.min(toInt(searchParams.get("limit"), 500), 1000);
     const offset = toInt(searchParams.get("offset"), 0);
 
+    // [2026-12-20] 제작자가 AI 라고 적은 영상만. 'all' 또는 종류 하나.
+    const rawAi = searchParams.get("ai");
+    const aiKind = rawAi === "all" || AI_KINDS.includes(rawAi as AiKind) ? (rawAi as AiKind | "all") : null;
+
     try {
+        const ai = aiKind ? await loadAiVideos(aiKind) : null;
         const { version: baseVersion, syncedAt } = await fetchRankingVersion();
         // '7일 안'은 두 표를 합친 것이라 7일 쪽 표가 바뀐 시각도 버전에 넣는다.
         const weekSyncedAt = period === "7d" ? await fetchWeekVersion() : "";
         const version = period === "7d" ? `${baseVersion}|${weekSyncedAt}` : baseVersion;
-        const rows = await cachedRanking(version, tier, origin, lang, exceptLang, format, category, sort, period, limit, offset);
+        const rows = await cachedRanking(version, tier, origin, lang, exceptLang, format, category, sort, period, limit, offset, ai);
         // CDN 캐시는 다음 스냅샷이 올 때까지만. 그 뒤엔 짧게 잡아 자주 확인한다.
         // stale-while-revalidate 를 두지 않는 이유: 만료 뒤 옛 응답을 내보내며
         // 뒤에서 갱신하면, 그 옛 응답이 또 한 시간 캐시되는 일이 있었다.
         // '7일 안': 기본 순위는 바뀌었는데 7일 쪽이 아직이면(매시 2~6분 사이) 2분 뒤 다시 확인한다.
         const weekBehind = period === "7d" && (!weekSyncedAt || Date.parse(weekSyncedAt) < Date.parse(syncedAt));
-        const sMaxAge = weekBehind ? 120 : rankingCacheSeconds(syncedAt);
+        // AI 목록은 순위 적재 몇 분 뒤에 바뀐다. 아직이면 같은 방식으로 자주 확인한다.
+        const aiBehind = ai !== null && Date.parse(ai.syncedAt) < Date.parse(syncedAt);
+        const sMaxAge = weekBehind || aiBehind ? 120 : rankingCacheSeconds(syncedAt);
         return new Response(JSON.stringify(rows), {
             status: 200,
             headers: {

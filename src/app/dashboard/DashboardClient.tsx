@@ -83,6 +83,16 @@ const LANG_GROUPS: Record<string, string[]> = { inx: ["ta", "te", "ml", "kn", "m
 
 type LangMode = "only" | "except";
 
+// [2026-12-20] 제작자가 제목·태그에 AI 라고 적은 국내 영상 (게시판 요청). null = 모든 영상.
+type AiState = null | "all" | "drama" | "music" | "ani" | "other";
+const AI_CHIPS: { key: Exclude<AiState, null>; label: string }[] = [
+    { key: "all", label: "AI 전체" },
+    { key: "drama", label: "드라마" },
+    { key: "music", label: "노래" },
+    { key: "ani", label: "애니" },
+    { key: "other", label: "기타" },
+];
+
 /** 주소의 'en,ja' 를 아는 코드만 골라 칩 순서로 되돌린다. */
 function parseLangParam(raw: string | null): string[] {
     const picked = new Set((raw ?? "").split(",").filter((c) => LANG_CODES.has(c)));
@@ -442,12 +452,18 @@ export function DashboardClient({
         return isSupabase && searchParams.get("period") === "7d" ? "7d" : "new";
     }
 
+    function initAi(): AiState {
+        const v = searchParams.get("ai");
+        return isSupabase && initOrigin() === "DOMESTIC" ? AI_CHIPS.find((c) => c.key === v)?.key ?? null : null;
+    }
+
     const [sortBy, setSortByState] = useState<SortKey>(initSortBy);
     const [period, setPeriodState] = useState<PeriodState>(initPeriod);
     const [isShorts, setIsShortsState] = useState<ShortsState>(initIsShorts);
     const [origin, setOriginState] = useState<OriginState>(initOrigin);
     const [langs, setLangsState] = useState<string[]>(initLangs);
     const [langMode, setLangModeState] = useState<LangMode>(initLangMode);
+    const [ai, setAiState] = useState<AiState>(initAi);
     const langParam = langMode === "except" ? "langx" : "lang";
     const langQuery = origin === "IMPORTED" && langs.length
         ? `&${langParam}=${langs.flatMap((c) => LANG_GROUPS[c] ?? [c]).join(",")}`
@@ -480,8 +496,12 @@ export function DashboardClient({
         setOriginState(v);
         const leavingImported = v !== "IMPORTED";
         if (leavingImported) { setLangsState([]); setLangModeState("only"); }
+        // AI 목록은 국내 영상만 있다.
+        const leavingAi = v !== "DOMESTIC" && ai !== null;
+        if (leavingAi) { setAiState(null); setPeriodState(periodBeforeAi.current); }
         syncUrl({
             region: v === "DOMESTIC" ? null : v === "IMPORTED" ? "해외" : "전체",
+            ...(leavingAi && { ai: null, period: periodBeforeAi.current === "7d" ? "7d" : null }),
             ...(leavingImported && { lang: null, langx: null }),
         });
     }
@@ -496,6 +516,16 @@ export function DashboardClient({
         setLangs(langMode, LANG_CHIPS.map((c) => c.code).filter((c) => (c === code ? !langs.includes(c) : langs.includes(c))));
     }
     function setPeriod(v: PeriodState) { setPeriodState(v); syncUrl({ period: v === "7d" ? "7d" : null }); }
+    // AI 영상은 '신규 영상' 안에 적어서(12-20 137개, 7일 560개) 켤 때 7일로 넓히고, 끄면 보던 범위로 돌린다.
+    const periodBeforeAi = useRef<PeriodState>("new");
+    function setAi(v: AiState) {
+        let next = period;
+        if (v !== null && ai === null) { periodBeforeAi.current = period; next = "7d"; }
+        if (v === null && ai !== null) next = periodBeforeAi.current;
+        setAiState(v);
+        setPeriodState(next);
+        syncUrl({ ai: v, period: next === "7d" ? "7d" : null });
+    }
     function setCategory(v: string | null) { setCategoryState(v); syncUrl({ category: v }); }
     function setTier(v: TierKey) { setTierState(v); syncUrl({ tier: v === "all" ? null : v }); }
 
@@ -539,7 +569,8 @@ export function DashboardClient({
               (isShorts === true ? "&format=Shorts" : isShorts === false ? "&format=Long-form" : "") +
               (category ? `&category=${encodeURIComponent(category)}` : "") +
               (sortBy !== "hourly_views" ? `&sort=${sortBy}` : "") +
-              (period === "7d" ? "&period=7d" : "")
+              (period === "7d" ? "&period=7d" : "") +
+              (ai ? `&ai=${ai}` : "")
             : RANKING_TIER_URLS[tier];
 
         fetchGzipJson<ViralVideo[]>(source)
@@ -561,7 +592,7 @@ export function DashboardClient({
             })
             .catch((e) => { if (seq === requestSeq.current) setError(e.message); })
             .finally(() => { if (seq === requestSeq.current) setLoading(false); });
-    }, [tier, origin, langQuery, isShorts, category, sortBy, period]);
+    }, [tier, origin, langQuery, isShorts, category, sortBy, period, ai]);
 
     useEffect(() => { refetch(); }, [refetch]);
 
@@ -592,7 +623,7 @@ export function DashboardClient({
     // (200개를 펼쳐둔 상태에서 카테고리를 바꾸면 엉뚱하게 200개가 그대로 보인다)
     useEffect(() => {
         setVisibleCount(DISPLAY_LIMIT);
-    }, [isShorts, origin, langQuery, category, sortBy, tier, period]);
+    }, [isShorts, origin, langQuery, category, sortBy, tier, period, ai]);
 
     // 카테고리 칩은 화면 글자(한글 이름) 순서로 세운다. 영어 화면은 원래 이름 그대로.
     const catLabel = useCallback((c: string) => (uiLang === "en" ? c : categoryKo(c)), [uiLang]);
@@ -720,6 +751,31 @@ export function DashboardClient({
                         <Pill active={origin === null} onClick={() => setOrigin(null)}>{t("국내+해외")}</Pill>
                     </div>
                 </div>
+
+                {/* AI 영상 — 국내를 골랐을 때만 */}
+                {origin === "DOMESTIC" && isSupabase && (
+                    <div className="vh-filter-row">
+                        <span>{t("AI 영상")}</span>
+                        <div style={{ display: "grid", gap: 8 }}>
+                            <div className="vh-chips">
+                                <Pill active={ai === null} onClick={() => setAi(null)}>{t("모든 영상")}</Pill>
+                                <Pill active={ai !== null} onClick={() => setAi(ai ?? "all")}>{t("🤖 AI 영상만")}</Pill>
+                            </div>
+                            {ai !== null && (
+                                <div className="vh-chips">
+                                    {AI_CHIPS.map(({ key, label }) => (
+                                        <Pill key={key} active={ai === key} onClick={() => setAi(key)}>{t(label)}</Pill>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                        {ai !== null && (
+                            <p className="vh-filter-note">
+                                {t("제작자가 제목이나 태그에 AI로 만들었다고 적은 영상만 모았어요. 적지 않은 영상은 빠져 있을 수 있어요.")}
+                            </p>
+                        )}
+                    </div>
+                )}
 
                 {/* Language — 해외를 골랐을 때만. 국내는 한국어 하나라 칩이 의미 없다. */}
                 {origin === "IMPORTED" && isSupabase && (
