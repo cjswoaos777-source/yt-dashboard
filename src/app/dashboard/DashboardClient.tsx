@@ -83,7 +83,7 @@ const LANG_GROUPS: Record<string, string[]> = { inx: ["ta", "te", "ml", "kn", "m
 
 type LangMode = "only" | "except";
 
-// [2026-12-20] 제작자가 제목·태그에 AI 라고 적은 국내 영상 (게시판 요청). null = 모든 영상.
+// [2026-12-20] 제작자가 제목·태그에 AI 라고 적은 영상 (게시판 요청, 12-22 부터 해외도). null = 모든 영상.
 type AiState = null | "all" | "drama" | "music" | "ani" | "other";
 const AI_CHIPS: { key: Exclude<AiState, null>; label: string }[] = [
     { key: "all", label: "AI 전체" },
@@ -454,7 +454,7 @@ export function DashboardClient({
 
     function initAi(): AiState {
         const v = searchParams.get("ai");
-        return isSupabase && initOrigin() === "DOMESTIC" ? AI_CHIPS.find((c) => c.key === v)?.key ?? null : null;
+        return isSupabase ? AI_CHIPS.find((c) => c.key === v)?.key ?? null : null;
     }
 
     const [sortBy, setSortByState] = useState<SortKey>(initSortBy);
@@ -496,12 +496,8 @@ export function DashboardClient({
         setOriginState(v);
         const leavingImported = v !== "IMPORTED";
         if (leavingImported) { setLangsState([]); setLangModeState("only"); }
-        // AI 목록은 국내 영상만 있다.
-        const leavingAi = v !== "DOMESTIC" && ai !== null;
-        if (leavingAi) { setAiState(null); setPeriodState(periodBeforeAi.current); }
         syncUrl({
             region: v === "DOMESTIC" ? null : v === "IMPORTED" ? "해외" : "전체",
-            ...(leavingAi && { ai: null, period: periodBeforeAi.current === "7d" ? "7d" : null }),
             ...(leavingImported && { lang: null, langx: null }),
         });
     }
@@ -752,8 +748,8 @@ export function DashboardClient({
                     </div>
                 </div>
 
-                {/* AI 영상 — 국내를 골랐을 때만 */}
-                {origin === "DOMESTIC" && isSupabase && (
+                {/* AI 영상 — [2026-12-22] 해외도 (게시판 요청). 해외에서는 아래 언어 칩과 같이 쓴다. */}
+                {isSupabase && (
                     <div className="vh-filter-row">
                         <span>{t("AI 영상")}</span>
                         <div style={{ display: "grid", gap: 8 }}>

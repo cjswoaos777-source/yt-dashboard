@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { supabase } from "@/lib/supabase";
 
 /**
- * [2026-12-20] 제작자가 제목·태그에 AI 로 만들었다고 적은 국내 영상 목록 (게시판 요청).
+ * [2026-12-20] 제작자가 제목·태그에 AI 로 만들었다고 적은 영상 목록 (게시판 요청, 12-22 부터 해외도).
  * 고르는 규칙과 적재는 utube_rank/ai_videos.py — 순위를 싣는 시각마다 public.ai_video 를 고친다.
  * 유튜브 API 는 남의 영상의 AI 표시를 주지 않아서, 우리가 추측하지 않고 제작자가 적은 말만 쓴다.
  */
