@@ -4,6 +4,7 @@ import {
     type TierKey, type RankingSort, type RankingPeriod,
 } from "@/lib/supabase";
 import { loadAiVideos, type AiKind } from "@/lib/ai-videos";
+import { parseLength, type LengthKey } from "@/lib/video-length";
 
 /**
  * 대시보드 랭킹 API.
@@ -39,17 +40,18 @@ type Origin = "DOMESTIC" | "IMPORTED" | undefined;
 
 type Format = "Shorts" | "Long-form" | undefined;
 
+// [2026-12-23] v7: 응답에 duration_sec 이 붙고 길이 구간(len)이 생겼다.
 // [2026-11-08] v6: 응답에 published_at 이 붙고 '7일 안'(period=7d)이 생겼다. 옛 항목을 쓰지 않게 올린다.
 const cachedRanking = (
     version: string, tier: TierKey, origin: Origin, lang: string[], exceptLang: string[],
     format: Format, category: string | undefined, sort: RankingSort, period: RankingPeriod,
-    limit: number, offset: number, ai: { key: string; ids: string[] } | null,
+    limit: number, offset: number, ai: { key: string; ids: string[] } | null, length: LengthKey | null,
 ) =>
     unstable_cache(
-        () => fetchRanking({ tier, origin, lang, exceptLang, format, category, sort, period, limit, offset, ids: ai?.ids }),
-        ["api-ranking-v6", version, period, tier, origin ?? "all",
+        () => fetchRanking({ tier, origin, lang, exceptLang, format, category, sort, period, limit, offset, ids: ai?.ids, length: length ?? undefined }),
+        ["api-ranking-v7", version, period, tier, origin ?? "all",
          lang.length ? lang.join(",") : exceptLang.length ? `-${exceptLang.join(",")}` : "any",
-         format ?? "any", category ?? "any", sort, String(limit), String(offset), ...(ai ? [ai.key] : [])],
+         format ?? "any", category ?? "any", sort, String(limit), String(offset), ...(ai ? [ai.key] : []), ...(length ? [`len-${length}`] : [])],
         { revalidate: REVALIDATE_SECONDS },
     )();
 
@@ -112,13 +114,16 @@ export async function GET(request: Request) {
     const rawAi = searchParams.get("ai");
     const aiKind = rawAi === "all" || AI_KINDS.includes(rawAi as AiKind) ? (rawAi as AiKind | "all") : null;
 
+    // [2026-12-23] 영상 길이 구간
+    const length = parseLength(searchParams.get("len"));
+
     try {
         const ai = aiKind ? await loadAiVideos(aiKind) : null;
         const { version: baseVersion, syncedAt } = await fetchRankingVersion();
         // '7일 안'은 두 표를 합친 것이라 7일 쪽 표가 바뀐 시각도 버전에 넣는다.
         const weekSyncedAt = period === "7d" ? await fetchWeekVersion() : "";
         const version = period === "7d" ? `${baseVersion}|${weekSyncedAt}` : baseVersion;
-        const rows = await cachedRanking(version, tier, origin, lang, exceptLang, format, category, sort, period, limit, offset, ai);
+        const rows = await cachedRanking(version, tier, origin, lang, exceptLang, format, category, sort, period, limit, offset, ai, length);
         // CDN 캐시는 다음 스냅샷이 올 때까지만. 그 뒤엔 짧게 잡아 자주 확인한다.
         // stale-while-revalidate 를 두지 않는 이유: 만료 뒤 옛 응답을 내보내며
         // 뒤에서 갱신하면, 그 옛 응답이 또 한 시간 캐시되는 일이 있었다.

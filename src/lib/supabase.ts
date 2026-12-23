@@ -1,3 +1,4 @@
+import { LENGTHS, type LengthKey } from "@/lib/video-length";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { ViralVideo } from "@/lib/viral-types";
 
@@ -78,7 +79,7 @@ const VIDEO_COLUMNS =
     "video_id,title,channel_title,channel_id,video_type,origin_type," +
     "category_name,sub_tier,total_views,total_likes,total_comments," +
     "hourly_view_increase,hourly_like_increase,hourly_comment_increase,updated_at," +
-    "audio_lang,published_at";
+    "audio_lang,published_at,duration_sec";
 
 export interface RankingRow extends ViralVideo {
     /** GitHub JSON 에는 없던 값. 영상 카드에서 채널 페이지로 이동할 때 쓴다. */
@@ -150,6 +151,8 @@ export async function fetchRanking(opts: {
     period?: RankingPeriod;
     /** [2026-12-20] 이 영상들만 (AI 영상 목록). 주소 길이 때문에 나눠 묻고 합쳐서 다시 줄 세운다. */
     ids?: string[];
+    /** [2026-12-23] 영상 길이 구간 (video-length.ts). */
+    length?: LengthKey;
     limit?: number;
     offset?: number;
 }): Promise<RankingRow[]> {
@@ -192,6 +195,11 @@ async function queryRanking(opts: Omit<Parameters<typeof fetchRanking>[0], "ids"
     else if (opts.exceptLang?.length) q = q.or(`audio_lang.is.null,audio_lang.not.in.(${opts.exceptLang.join(",")})`);
     if (opts.format) q = q.eq("is_shorts", opts.format === "Shorts");
     if (opts.category) q = q.eq("category_name", opts.category);
+    const len = opts.length && LENGTHS.find((l) => l.key === opts.length);
+    if (len) {
+        q = q.gte("duration_sec", len.min);
+        if (len.max) q = q.lt("duration_sec", len.max);
+    }
     if (ids) q = q.in("video_id", ids);
 
     const { data, error } = await q;

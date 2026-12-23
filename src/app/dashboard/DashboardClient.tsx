@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtLength, LENGTHS, parseLength, SHORTS_LENGTHS, type LengthKey } from "@/lib/video-length";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -281,6 +282,7 @@ function VideoCard({ video, rank, sortBy }: { video: ViralVideo; rank: number; s
     const t = useT();
     const { uiLang } = useUiLang();
     const isShorts = video.video_type === "Shorts 📱";
+    const length = fmtLength(video.duration_sec);
     const age = ageLabel(video.published_at, video.updated_at ?? "", uiLang);
 
     // [2026-10-30 새 디자인] 카드 → 한 줄. 글·순서·링크(한 줄 전체가 영상 링크)·썸네일 alt 는 그대로 두고
@@ -310,12 +312,13 @@ function VideoCard({ video, rank, sortBy }: { video: ViralVideo; rank: number; s
                         {isShorts ? "📱" : "📺"}
                     </span>
                 )}
+                {/* [2026-12-23] 썸네일 안에 고정한다. 휴대폰에서 제목이 두 줄이면 밑으로 삐져나왔다. */}
+                <span className="vh-th-tag">
+                    {t(isShorts ? "쇼츠" : "롱폼")}{length && ` ${length}`}
+                </span>
             </span>
             <span className="vh-rk">
                 {rank}
-            </span>
-            <span className="vh-rtype">
-                {t(isShorts ? "쇼츠" : "롱폼")}
             </span>
 
             {/* Body */}
@@ -457,6 +460,11 @@ export function DashboardClient({
         return isSupabase ? AI_CHIPS.find((c) => c.key === v)?.key ?? null : null;
     }
 
+    function initLength(): LengthKey | null {
+        const v = isSupabase ? parseLength(searchParams.get("len")) : null;
+        return v && initIsShorts() === true && !SHORTS_LENGTHS.includes(v) ? null : v;
+    }
+
     const [sortBy, setSortByState] = useState<SortKey>(initSortBy);
     const [period, setPeriodState] = useState<PeriodState>(initPeriod);
     const [isShorts, setIsShortsState] = useState<ShortsState>(initIsShorts);
@@ -464,6 +472,7 @@ export function DashboardClient({
     const [langs, setLangsState] = useState<string[]>(initLangs);
     const [langMode, setLangModeState] = useState<LangMode>(initLangMode);
     const [ai, setAiState] = useState<AiState>(initAi);
+    const [length, setLengthState] = useState<LengthKey | null>(initLength);
     const langParam = langMode === "except" ? "langx" : "lang";
     const langQuery = origin === "IMPORTED" && langs.length
         ? `&${langParam}=${langs.flatMap((c) => LANG_GROUPS[c] ?? [c]).join(",")}`
@@ -488,7 +497,14 @@ export function DashboardClient({
     }, [router, searchParams]);
 
     function setSortBy(v: SortKey) { setSortByState(v); syncUrl({ sort: v === "hourly_views" ? null : v }); }
-    function setIsShorts(v: ShortsState) { setIsShortsState(v); syncUrl({ format: v === true ? "Shorts" : v === false ? "Long-form" : null }); }
+    function setIsShorts(v: ShortsState) {
+        setIsShortsState(v);
+        // 쇼츠에는 3분 넘는 영상이 없다. 고른 길이가 남아 있으면 빈 목록이 되므로 같이 지운다.
+        const dropLength = v === true && length !== null && !SHORTS_LENGTHS.includes(length);
+        if (dropLength) setLengthState(null);
+        syncUrl({ format: v === true ? "Shorts" : v === false ? "Long-form" : null, ...(dropLength && { len: null }) });
+    }
+    function setLength(v: LengthKey | null) { setLengthState(v); syncUrl({ len: v }); }
     // 기본값(국내)일 때 파라미터를 지워 URL 을 깨끗하게 유지한다.
     // 해외를 벗어나면 언어 선택도 함께 지운다. 국내 탭에 "일본어" 가 남아
     // 있으면 결과가 비는데 이유가 화면에 안 보인다.
@@ -566,7 +582,8 @@ export function DashboardClient({
               (category ? `&category=${encodeURIComponent(category)}` : "") +
               (sortBy !== "hourly_views" ? `&sort=${sortBy}` : "") +
               (period === "7d" ? "&period=7d" : "") +
-              (ai ? `&ai=${ai}` : "")
+              (ai ? `&ai=${ai}` : "") +
+              (length ? `&len=${length}` : "")
             : RANKING_TIER_URLS[tier];
 
         fetchGzipJson<ViralVideo[]>(source)
@@ -588,7 +605,7 @@ export function DashboardClient({
             })
             .catch((e) => { if (seq === requestSeq.current) setError(e.message); })
             .finally(() => { if (seq === requestSeq.current) setLoading(false); });
-    }, [tier, origin, langQuery, isShorts, category, sortBy, period, ai]);
+    }, [tier, origin, langQuery, isShorts, category, sortBy, period, ai, length]);
 
     useEffect(() => { refetch(); }, [refetch]);
 
@@ -619,7 +636,7 @@ export function DashboardClient({
     // (200개를 펼쳐둔 상태에서 카테고리를 바꾸면 엉뚱하게 200개가 그대로 보인다)
     useEffect(() => {
         setVisibleCount(DISPLAY_LIMIT);
-    }, [isShorts, origin, langQuery, category, sortBy, tier, period, ai]);
+    }, [isShorts, origin, langQuery, category, sortBy, tier, period, ai, length]);
 
     // 카테고리 칩은 화면 글자(한글 이름) 순서로 세운다. 영어 화면은 원래 이름 그대로.
     const catLabel = useCallback((c: string) => (uiLang === "en" ? c : categoryKo(c)), [uiLang]);
@@ -736,6 +753,19 @@ export function DashboardClient({
                         <Pill active={isShorts === false} onClick={() => setIsShorts(false)}>{t("롱폼")}</Pill>
                     </div>
                 </div>
+
+                {/* 영상 길이 — [2026-12-23] 게시판 요청 */}
+                {isSupabase && (
+                    <div className="vh-filter-row">
+                        <span>{t("길이")}</span>
+                        <div className="vh-chips">
+                            <Pill active={length === null} onClick={() => setLength(null)}>{t("전체")}</Pill>
+                            {LENGTHS.filter((l) => isShorts !== true || SHORTS_LENGTHS.includes(l.key)).map(({ key, label }) => (
+                                <Pill key={key} active={length === key} onClick={() => setLength(key)}>{t(label)}</Pill>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 {/* Origin */}
                 <div className="vh-filter-row">
